@@ -2828,6 +2828,11 @@
     overflow-x: hidden;
     scroll-padding-top: 1rem;
   }
+  @media (width < 768px) {
+    :root {
+      --page-padding-right: var(--page-padding-left);
+    }
+  }
   body {
     padding-left: var(--page-padding-left);
     padding-right: var(--page-padding-right);
@@ -2884,7 +2889,7 @@
     line-height: 2.5rem;
   }
   .w-content {
-    max-width: 90%;
+    max-width: 100%;
     @media (min-width: 768px) {
       max-width: 55%;
     }
@@ -3007,7 +3012,7 @@
       margin-right: 0;
     }
   }
-  @media (max-width: 767px) {
+  @media (width < 768px) {
     article.article-layout > .l-gutter {
       float: none;
       clear: none;
@@ -3246,7 +3251,7 @@
   label.sidenote-number {
     display: inline;
   }
-  @media (max-width: 760px) {
+  @media (width < 768px) {
     label.margin-toggle:not(.sidenote-number) {
       display: inline;
       cursor: pointer;

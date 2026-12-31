@@ -76,26 +76,24 @@
   }
   
 
-  function change_discussion_color_mode(){
-    {{ if .Params.enablecomment }}
-    const theme = localStorage.getItem('current-theme') === 'light' ? 'light' : 'dark'
-    const message = {
-      setConfig: {
-        theme: theme,
-      }
-    };
-    
-    const iframe = document.querySelector('iframe.giscus-frame');
-    if (iframe) {
-      iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
-    }
-    {{ else }}
-    // Comments not enabled
-    {{ end }}
+  function discussionTheme() {
+    return document.documentElement.classList.contains("dark") ? "dark" : "light";
   }
 
-  
-  
+  function syncDiscussionFrame() {
+    const iframe = document.querySelector("iframe.giscus-frame");
+    iframe?.contentWindow?.postMessage(
+      { giscus: { setConfig: { theme: discussionTheme() } } }, "https://giscus.app"
+    );
+  }
+
+  function change_discussion_color_mode() {
+    const client = document.getElementById("giscus-client");
+    if (!client) return;
+
+    client.dataset.theme = discussionTheme();
+    syncDiscussionFrame();
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
     document

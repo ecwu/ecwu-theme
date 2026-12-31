@@ -2,7 +2,7 @@
 {{ with .Site.Params.giscus }}
 <section class="pb-10 w-content" aria-labelledby="comments-title">
   <h2 id="comments-title" class="sr-only">Comments</h2>
-  <script src="https://giscus.app/client.js"
+  <script id="giscus-client"
           data-repo="{{ .repo }}"
           data-repo-id="{{ .repoid }}"
           data-category="{{ .category }}"
@@ -15,12 +15,29 @@
           data-lang="{{ .lang | default "en" }}"
           data-loading="{{ .loading | default "lazy" }}"
           crossorigin="anonymous"
-          async>
+          async></script>
+  <script>
+    // Set the theme before the async client reads its configuration.
+    (() => {
+      const client = document.getElementById("giscus-client");
+      if (client.dataset.theme === "preferred_color_scheme") {
+        client.dataset.theme = discussionTheme();
+      }
+      // Lazy frames may miss a toggle before Giscus starts listening.
+      const initialTheme = client.dataset.theme;
+      window.addEventListener("message", function onGiscusReady(event) {
+        if (event.origin !== "https://giscus.app" || !event.data?.giscus?.resizeHeight) return;
+        if (event.source !== document.querySelector("iframe.giscus-frame")?.contentWindow) return;
+        window.removeEventListener("message", onGiscusReady);
+        if (client.dataset.theme !== initialTheme) syncDiscussionFrame();
+      });
+      client.src = "https://giscus.app/client.js";
+    })();
   </script>
 </section>
 {{ end }}
 {{ else if .Params.enablecomment }}
-<div class="bg-gray-300 bg-stripes bg-stripes-white dark:text-gray-400 dark:bg-slate-700 dark:bg-stripes-slate-900 rounded-md w-[55%] my-5 py-3 text-center" role="status">
+<div class="bg-gray-300 bg-stripes bg-stripes-white dark:text-gray-400 dark:bg-slate-700 dark:bg-stripes-slate-900 rounded-md w-content my-5 py-3 text-center" role="status">
 <span class="text-primary">
 Comment section disabled outside production
 </span>

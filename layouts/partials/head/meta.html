@@ -7,7 +7,7 @@
 {{- else if .Title -}}
   {{- $pageTitle = printf "%s | %s" .Title $siteSubtitle -}}
 {{- end -}}
-{{- $description := .Description | default .Params.description | default .Summary | default .Site.Params.description -}}
+{{- $description := .Description | default .Summary | default .Site.Params.description -}}
 {{- $description = $description | plainify | htmlUnescape | chomp | truncate 160 -}}
 {{- $keywords := slice -}}
 {{- if .Params.keywords -}}
@@ -22,13 +22,16 @@
 {{- if .IsPage -}}
   {{- $ogType = "article" -}}
 {{- end -}}
-{{- $image := "" -}}
-{{- with .Params.featureimage -}}
-  {{- if or (hasPrefix . "http://") (hasPrefix . "https://") -}}
-    {{- $image = . -}}
-  {{- else -}}
-    {{- $image = absURL . -}}
-  {{- end -}}
+{{- $image := strings.TrimSpace (.Params.featureimage | default "") -}}
+{{- $imageAlt := .Params.featureimagealt -}}
+{{- $fallback := .Site.Params.shareImage -}}
+{{- $useFallback := not $image -}}
+{{- if $useFallback -}}
+  {{- $image = strings.TrimSpace ($fallback.url | default "") -}}
+  {{- $imageAlt = $fallback.alt -}}
+{{- end -}}
+{{- with $image -}}
+  {{- $image = absURL . -}}
 {{- end -}}
 {{- $twitterCard := "summary" -}}
 {{- if $image -}}
@@ -94,6 +97,12 @@
 <meta property="og:locale" content="{{ replace (lower $languageCode) "-" "_" }}">
 {{ with $image }}
 <meta property="og:image" content="{{ . }}">
+{{ if $useFallback }}
+{{ with $fallback.type }}<meta property="og:image:type" content="{{ . }}">{{ end }}
+{{ with $fallback.width }}<meta property="og:image:width" content="{{ . }}">{{ end }}
+{{ with $fallback.height }}<meta property="og:image:height" content="{{ . }}">{{ end }}
+{{ end }}
+{{ with $imageAlt }}<meta property="og:image:alt" content="{{ . }}">{{ end }}
 {{ end }}
 
 <meta name="twitter:card" content="{{ $twitterCard }}">
@@ -101,6 +110,7 @@
 <meta name="twitter:description" content="{{ $description }}">
 {{ with $image }}
 <meta name="twitter:image" content="{{ . }}">
+{{ with $imageAlt }}<meta name="twitter:image:alt" content="{{ . }}">{{ end }}
 {{ end }}
 
 {{ if and .IsPage (eq $ogType "article") }}
